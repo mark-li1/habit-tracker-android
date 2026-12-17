@@ -15,7 +15,7 @@ flowchart LR
     subgraph App
         UI[Compose screens + ViewModels] --> D[Domain: Occurrence rules, Proof decision]
         RR[ReminderReceiver] --> D
-        W[Glance widget] --> R
+        W[Glance widget] --> D
         D --> R[Repositories]
         R --> DB[(Room)]
         R --> API[API client]
@@ -182,7 +182,7 @@ flowchart LR
     F[CameraX frame, keep latest] --> OD[Object Detection]
     OD -->|no object| X[reject]
     OD --> C[Crop]
-    C -->|Reference| E[Embedder] --> S{max cosine over the Habit's Embeddings ≥ threshold}
+    C -->|Reference| E[Embedder] --> S{any Reference: max cosine over its own Embeddings ≥ its threshold}
     C -->|Label| L{Image Labeling: mapped label ≥ confidence}
     S -->|yes| K
     L -->|yes| K{K consecutive hits}
@@ -209,7 +209,9 @@ sequenceDiagram
     R->>D: still OPEN?
     D-->>R: yes → notification
     A->>R: end
-    R->>D: close as MISSED, Result → Outbox
+    R->>D: still OPEN?
+    D-->>R: yes → close as MISSED, Result → Outbox
+    D-->>R: no → leave unchanged
 ```
 
 - PendingIntent request code = hash of Occurrence id + alarm kind, so re-arming replaces
@@ -222,8 +224,9 @@ The spec lists the rules; design specifics:
 - Every backend query filters by the caller's user id from the token; Results are read with a
   join on `friendships` minus `blocks`.
 - OkHttp `Authenticator` refreshes the access token once on 401, then signs the user out.
-- `network_security_config` forbids cleartext; `backup_rules` exclude `filesDir` images and the
-  embeddings table.
+- `network_security_config` forbids cleartext; backup and device-transfer rules exclude `filesDir`
+  images and Embeddings at file level. Store Embeddings in a separate database/file, not the main
+  Room database, so other Room tables are not excluded with them.
 
 ## Automated tests
 
