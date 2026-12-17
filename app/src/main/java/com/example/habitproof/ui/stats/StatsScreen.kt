@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -49,6 +48,14 @@ fun StatsScreen(viewModel: HabitViewModel) {
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 color = textColor,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Preview Analytics (Sample Data)",
+                fontSize = 12.sp,
+                color = TextGray,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -86,7 +93,7 @@ fun StatsScreen(viewModel: HabitViewModel) {
             }
         }
 
-        // Completion Rate
+        // Completion Rate (88%)
         item {
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -109,7 +116,7 @@ fun StatsScreen(viewModel: HabitViewModel) {
                         Text(text = "Overall Success", fontSize = 14.sp, color = TextGray)
                         Text(text = "88%", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = PrimaryPink)
                     }
-                    // Simple progress bar
+                    // Progress bar consistent with 88%
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()

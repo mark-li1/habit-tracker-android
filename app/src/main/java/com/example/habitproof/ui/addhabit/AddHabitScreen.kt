@@ -25,6 +25,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
@@ -42,9 +43,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.habitproof.ui.theme.PastelPink
 import com.example.habitproof.ui.theme.PrimaryPink
-import com.example.habitproof.ui.theme.TextDark
 import com.example.habitproof.ui.theme.TextGray
 import com.example.habitproof.viewmodel.HabitViewModel
 import java.util.Calendar
@@ -62,15 +61,17 @@ fun AddHabitScreen(
     var selectedSchedule by remember { mutableStateOf("Daily") }
     var reminderTime by remember { mutableStateOf("09:00 AM") }
 
-    // Independent states for repeat custom days and reminder days
     val repeatCustomDays = remember { mutableStateListOf<String>() }
-    val reminderDays = remember { mutableStateListOf<String>() }
+    val reminderDays = remember { mutableStateListOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun") }
 
     val categoriesTop = listOf("Health", "Fitness", "Work")
     val categoriesBottom = listOf("Home", "Study", "Fun")
     val emojis = listOf("🧘", "💧", "🏃", "📚", "🌱", "🍎", "💤", "💻", "🎨", "🏋️")
     val schedules = listOf("Daily", "Weekly", "Custom days")
     val allDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val surfaceColor = MaterialTheme.colorScheme.surface
 
     LazyColumn(
         modifier = Modifier
@@ -85,13 +86,13 @@ fun AddHabitScreen(
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 IconButton(onClick = onBack) {
-                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = TextDark)
+                    Icon(imageVector = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = textColor)
                 }
                 Text(
                     text = "New Habit",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
-                    color = TextDark
+                    color = textColor
                 )
             }
         }
@@ -99,7 +100,7 @@ fun AddHabitScreen(
         // Habit Name & Emoji Picker
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "Habit Name", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
+                Text(text = "Habit Name", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = textColor)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
@@ -109,7 +110,7 @@ fun AddHabitScreen(
                         modifier = Modifier
                             .size(52.dp)
                             .clip(CircleShape)
-                            .background(PastelPink),
+                            .background(PrimaryPink.copy(alpha = 0.2f)),
                         contentAlignment = Alignment.Center
                     ) {
                         Text(text = selectedEmoji, fontSize = 24.sp)
@@ -122,7 +123,9 @@ fun AddHabitScreen(
                         shape = RoundedCornerShape(16.dp),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = PrimaryPink,
-                            unfocusedBorderColor = PastelPink
+                            unfocusedBorderColor = PrimaryPink.copy(alpha = 0.3f),
+                            focusedTextColor = textColor,
+                            unfocusedTextColor = textColor
                         ),
                         singleLine = true
                     )
@@ -150,10 +153,10 @@ fun AddHabitScreen(
             }
         }
 
-        // Repeat Section (Custom days dropdown)
+        // Repeat Section
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "Repeat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
+                Text(text = "Repeat", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = textColor)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -166,7 +169,7 @@ fun AddHabitScreen(
                                 .clickable { selectedSchedule = sch },
                             shape = RoundedCornerShape(14.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isSelected) PrimaryPink else Color.White
+                                containerColor = if (isSelected) PrimaryPink else surfaceColor
                             )
                         ) {
                             Box(
@@ -179,7 +182,7 @@ fun AddHabitScreen(
                                     text = sch,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isSelected) Color.White else TextDark
+                                    color = if (isSelected) Color.White else textColor
                                 )
                             }
                         }
@@ -192,7 +195,7 @@ fun AddHabitScreen(
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = PastelPink.copy(alpha = 0.4f)),
+                        colors = CardDefaults.cardColors(containerColor = surfaceColor),
                         elevation = CardDefaults.cardElevation(0.dp)
                     ) {
                         Column(
@@ -201,7 +204,7 @@ fun AddHabitScreen(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text(text = "Select active days:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TextDark)
+                            Text(text = "Select active days:", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = textColor)
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceBetween
@@ -211,7 +214,7 @@ fun AddHabitScreen(
                                     Card(
                                         shape = RoundedCornerShape(10.dp),
                                         colors = CardDefaults.cardColors(
-                                            containerColor = if (isDaySelected) PrimaryPink else Color.White
+                                            containerColor = if (isDaySelected) PrimaryPink else surfaceColor
                                         ),
                                         modifier = Modifier
                                             .size(width = 38.dp, height = 40.dp)
@@ -228,7 +231,7 @@ fun AddHabitScreen(
                                                 text = day,
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold,
-                                                color = if (isDaySelected) Color.White else TextDark
+                                                color = if (isDaySelected) Color.White else textColor
                                             )
                                         }
                                     }
@@ -240,12 +243,12 @@ fun AddHabitScreen(
             }
         }
 
-        // Reminder Days & Time Section (Independent of repeat custom days)
+        // Reminder Days & Time Section
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "Reminder Days", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
+                Text(text = "Reminder Days", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = textColor)
 
-                // Reminder Days: default white, turn pink when selected
+                // Reminder Days
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -255,7 +258,7 @@ fun AddHabitScreen(
                         Card(
                             shape = RoundedCornerShape(12.dp),
                             colors = CardDefaults.cardColors(
-                                containerColor = if (isDaySelected) PrimaryPink else Color.White
+                                containerColor = if (isDaySelected) PrimaryPink else surfaceColor
                             ),
                             modifier = Modifier
                                 .size(width = 40.dp, height = 44.dp)
@@ -272,7 +275,7 @@ fun AddHabitScreen(
                                     text = day,
                                     fontSize = 11.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (isDaySelected) Color.White else TextDark
+                                    color = if (isDaySelected) Color.White else textColor
                                 )
                             }
                         }
@@ -280,9 +283,9 @@ fun AddHabitScreen(
                 }
 
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = "Reminder time", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
+                Text(text = "Reminder time", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = textColor)
 
-                // "Choose time" button opening iPhone-style time picker dialog
+                // "Choose time" button
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -308,7 +311,7 @@ fun AddHabitScreen(
                             ).show()
                         },
                     shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    colors = CardDefaults.cardColors(containerColor = surfaceColor),
                     elevation = CardDefaults.cardElevation(1.dp)
                 ) {
                     Row(
@@ -320,16 +323,16 @@ fun AddHabitScreen(
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             Icon(imageVector = Icons.Default.AccessTime, contentDescription = "Time", tint = PrimaryPink)
-                            Text(text = "Choose time", color = TextDark, fontWeight = FontWeight.Medium)
+                            Text(text = "Choose time", color = textColor, fontWeight = FontWeight.Medium)
                         }
                         Card(
                             shape = RoundedCornerShape(12.dp),
-                            colors = CardDefaults.cardColors(containerColor = PastelPink)
+                            colors = CardDefaults.cardColors(containerColor = PrimaryPink.copy(alpha = 0.2f))
                         ) {
                             Text(
                                 text = reminderTime,
                                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                                color = TextDark,
+                                color = textColor,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 13.sp
                             )
@@ -342,8 +345,9 @@ fun AddHabitScreen(
         // Habit Category
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(text = "Habit Category", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
-
+                Text(text = "Habit Category", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = textColor)
+                
+                // Top row (3 categories)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -352,12 +356,15 @@ fun AddHabitScreen(
                         CategoryCard(
                             category = cat,
                             isSelected = selectedCategory == cat,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
                             modifier = Modifier.weight(1f),
                             onClick = { selectedCategory = cat }
                         )
                     }
                 }
 
+                // Bottom row (3 categories: Home, Study, Fun)
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -366,6 +373,8 @@ fun AddHabitScreen(
                         CategoryCard(
                             category = cat,
                             isSelected = selectedCategory == cat,
+                            textColor = textColor,
+                            surfaceColor = surfaceColor,
                             modifier = Modifier.weight(1f),
                             onClick = { selectedCategory = cat }
                         )
@@ -385,7 +394,7 @@ fun AddHabitScreen(
                             emoji = selectedEmoji,
                             category = selectedCategory,
                             schedule = if (selectedSchedule == "Custom days" && repeatCustomDays.isNotEmpty()) repeatCustomDays.joinToString(", ") else selectedSchedule,
-                            reminderDays = if (reminderDays.isNotEmpty()) reminderDays.toList() else listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"),
+                            reminderDays = reminderDays.toList(),
                             reminderTime = reminderTime
                         )
                         onBack()
@@ -413,6 +422,8 @@ fun AddHabitScreen(
 fun CategoryCard(
     category: String,
     isSelected: Boolean,
+    textColor: Color,
+    surfaceColor: Color,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
@@ -420,7 +431,7 @@ fun CategoryCard(
         modifier = modifier.clickable { onClick() },
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (isSelected) Color.White else Color.White.copy(alpha = 0.5f)
+            containerColor = if (isSelected) surfaceColor else surfaceColor.copy(alpha = 0.7f)
         ),
         border = if (isSelected) androidx.compose.foundation.BorderStroke(2.dp, PrimaryPink) else null
     ) {
@@ -446,7 +457,7 @@ fun CategoryCard(
                 text = category,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Bold,
-                color = if (isSelected) PrimaryPink else TextDark
+                color = if (isSelected) PrimaryPink else textColor
             )
         }
     }

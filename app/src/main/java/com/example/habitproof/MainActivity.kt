@@ -83,7 +83,7 @@ fun HabitProofApp(viewModel: HabitViewModel) {
                     StatsScreen(viewModel = viewModel)
                 }
                 composable("friends") {
-                    FriendsScreen()
+                    FriendsScreen(viewModel = viewModel)
                 }
                 composable("settings") {
                     SettingsScreen(

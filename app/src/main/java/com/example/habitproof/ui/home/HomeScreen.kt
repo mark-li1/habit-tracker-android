@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -67,9 +66,25 @@ fun HomeScreen(
     val textColor = MaterialTheme.colorScheme.onSurface
     val surfaceColor = MaterialTheme.colorScheme.surface
 
-    // Habit completion stats for daily goal banner
-    val totalHabits = viewModel.habits.size
-    val completedHabits = viewModel.habits.count { it.isCompleted }
+    // Current week days calculation
+    val today = LocalDate.now()
+    val todayDayName = today.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.ENGLISH)
+    val startOfWeek = today.minusDays(((today.dayOfWeek.value - 1).toLong()))
+    val weekDays = (0..6).map { startOfWeek.plusDays(it.toLong()) }
+
+    // Filter habits due today based on repeat schedule or reminder days
+    val dueHabits = viewModel.habits.filter { habit ->
+        when {
+            habit.schedule.equals("Daily", ignoreCase = true) -> true
+            habit.schedule.contains(todayDayName, ignoreCase = true) -> true
+            habit.reminderDays.contains(todayDayName) -> true
+            else -> true // Fallback to include if general
+        }
+    }
+
+    // Habit completion stats for daily goal banner (based on due habits today)
+    val totalHabits = dueHabits.size
+    val completedHabits = dueHabits.count { it.isCompleted }
     val percentage = if (totalHabits > 0) (completedHabits * 100) / totalHabits else 0
 
     val goalMessage = when {
@@ -79,11 +94,6 @@ fun HomeScreen(
         percentage in 76..99 -> "Almost there!!!"
         else -> "All done! Great job!!"
     }
-
-    // Current week days calculation
-    val today = LocalDate.now()
-    val startOfWeek = today.minusDays(((today.dayOfWeek.value - 1).toLong()))
-    val weekDays = (0..6).map { startOfWeek.plusDays(it.toLong()) }
 
     // Group habits by category
     val groupedHabits = viewModel.habits.groupBy { it.category }
@@ -96,6 +106,7 @@ fun HomeScreen(
     ) {
         item {
             Spacer(modifier = Modifier.height(16.dp))
+            // Top greeting header
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,

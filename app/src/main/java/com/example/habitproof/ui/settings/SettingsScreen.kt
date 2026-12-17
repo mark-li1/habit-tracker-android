@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -26,7 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,7 +42,7 @@ fun SettingsScreen(
     viewModel: HabitViewModel,
     onBack: () -> Unit
 ) {
-    var notificationsEnabled by remember { mutableStateOf(true) }
+    var notificationsEnabled by rememberSaveable { mutableStateOf(true) }
 
     val textColor = MaterialTheme.colorScheme.onSurface
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -100,22 +99,25 @@ fun SettingsScreen(
             }
         }
 
-        // Log Out Button
+        // Log Out Button (Disabled in skeleton mode until auth action is implemented)
         item {
             Spacer(modifier = Modifier.height(8.dp))
             Button(
-                onClick = { /* Log out action */ },
+                onClick = { /* No-op until auth backend is connected */ },
+                enabled = false,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(56.dp),
                 shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = PrimaryPink)
+                colors = ButtonDefaults.buttonColors(
+                    disabledContainerColor = PrimaryPink.copy(alpha = 0.5f),
+                    disabledContentColor = Color.White.copy(alpha = 0.7f)
+                )
             ) {
                 Text(
-                    text = "Log Out",
+                    text = "Log Out (Coming Soon)",
                     fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
+                    fontWeight = FontWeight.Bold
                 )
             }
             Spacer(modifier = Modifier.height(80.dp))
@@ -140,8 +142,7 @@ fun SettingsSection(title: String, surfaceColor: Color, content: @Composable () 
             elevation = CardDefaults.cardElevation(0.dp)
         ) {
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier = Modifier.fillMaxWidth()
                     .padding(vertical = 8.dp)
             ) {
                 content()
@@ -156,11 +157,10 @@ fun SettingsNavigationRow(title: String, textColor: Color) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.Start,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(text = title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = textColor)
-        Icon(imageVector = Icons.Default.ChevronRight, contentDescription = "Navigate", tint = TextGray)
     }
 }
 

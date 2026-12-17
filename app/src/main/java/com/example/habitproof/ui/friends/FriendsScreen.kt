@@ -31,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -44,24 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.habitproof.ui.theme.PrimaryPink
 import com.example.habitproof.ui.theme.TextGray
+import com.example.habitproof.viewmodel.Friend
+import com.example.habitproof.viewmodel.HabitViewModel
 import kotlin.random.Random
 
-data class Friend(
-    val name: String,
-    val completionPercentage: Int,
-    var sentCheer: String? = null
-)
-
 @Composable
-fun FriendsScreen() {
-    val friendsList = remember {
-        mutableStateListOf(
-            Friend("Olena", 90),
-            Friend("Mikita", 76),
-            Friend("Mark", 67)
-        )
-    }
-
+fun FriendsScreen(viewModel: HabitViewModel) {
     var newFriendUsername by remember { mutableStateOf("") }
     var cheerTargetFriend by remember { mutableStateOf<Friend?>(null) }
     var showCheerDialog by remember { mutableStateOf(false) }
@@ -91,7 +78,7 @@ fun FriendsScreen() {
         }
 
         // Friends List
-        items(friendsList) { friend ->
+        items(viewModel.friendsList) { friend ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
@@ -197,7 +184,7 @@ fun FriendsScreen() {
                     Button(
                         onClick = {
                             if (newFriendUsername.isNotBlank()) {
-                                friendsList.add(Friend(newFriendUsername.trim(), Random.nextInt(50, 99)))
+                                viewModel.addFriend(newFriendUsername.trim(), Random.nextInt(50, 99))
                                 newFriendUsername = ""
                             }
                         },
@@ -243,7 +230,9 @@ fun FriendsScreen() {
                             modifier = Modifier
                                 .clip(CircleShape)
                                 .clickable {
-                                    cheerTargetFriend?.sentCheer = emoji
+                                    cheerTargetFriend?.let { friend ->
+                                        viewModel.updateFriendCheer(friend.name, emoji)
+                                    }
                                     showCheerDialog = false
                                 }
                                 .padding(8.dp)

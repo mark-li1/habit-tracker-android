@@ -10,6 +10,12 @@ import androidx.lifecycle.ViewModel
 import com.example.habitproof.data.Habit
 import java.time.LocalDate
 
+data class Friend(
+    val name: String,
+    val completionPercentage: Int,
+    val sentCheer: String? = null
+)
+
 class HabitViewModel : ViewModel() {
     private val _habits = mutableStateListOf(
         Habit(name = "Walking", emoji = "🚶", category = "Fitness", schedule = "Daily", reminderDays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"), reminderTime = "08:00 AM", isCompleted = false),
@@ -17,6 +23,27 @@ class HabitViewModel : ViewModel() {
         Habit(name = "Water plants", emoji = "🌱", category = "Home", schedule = "Weekly", reminderDays = listOf("Mon", "Thu"), reminderTime = "10:00 AM", isCompleted = false)
     )
     val habits: List<Habit> get() = _habits
+
+    // Retained friends list across navigation tabs
+    private val _friendsList = mutableStateListOf(
+        Friend("Olena", 92),
+        Friend("Mikita", 78),
+        Friend("Mark", 64)
+    )
+    val friendsList: List<Friend> get() = _friendsList
+
+    fun addFriend(name: String, percentage: Int) {
+        if (name.isNotBlank()) {
+            _friendsList.add(Friend(name.trim(), percentage))
+        }
+    }
+
+    fun updateFriendCheer(friendName: String, emoji: String) {
+        val index = _friendsList.indexOfFirst { it.name == friendName }
+        if (index != -1) {
+            _friendsList[index] = _friendsList[index].copy(sentCheer = emoji)
+        }
+    }
 
     // Dark Theme State
     var darkThemeEnabled by mutableStateOf(false)
@@ -26,7 +53,7 @@ class HabitViewModel : ViewModel() {
         darkThemeEnabled = enabled
     }
 
-    // Daily check-in
+    // Daily check-in: start at 0/8 as requested
     var waterGlasses by mutableIntStateOf(0)
         private set
     var maxWaterGlasses by mutableIntStateOf(8)
@@ -37,7 +64,26 @@ class HabitViewModel : ViewModel() {
     var maxSleepHours by mutableIntStateOf(8)
         private set
 
-    // Moods per date
+    // Date tracking to reset daily stats on date change
+    private var lastActiveDate: String = LocalDate.now().toString()
+
+    init {
+        checkAndResetForNewDay()
+    }
+
+    fun checkAndResetForNewDay() {
+        val currentDate = LocalDate.now().toString()
+        if (currentDate != lastActiveDate) {
+            lastActiveDate = currentDate
+            waterGlasses = 0
+            sleepHours = 0
+            for (i in _habits.indices) {
+                _habits[i] = _habits[i].copy(isCompleted = false)
+            }
+        }
+    }
+
+    // Moods per date (e.g. "2023-10-23" -> "😊")
     private val _dateMoods = mutableStateMapOf<String, String>()
     val dateMoods: Map<String, String> get() = _dateMoods
 
@@ -94,6 +140,7 @@ class HabitViewModel : ViewModel() {
     }
 
     fun toggleHabitCompletion(id: String) {
+        checkAndResetForNewDay()
         val index = _habits.indexOfFirst { it.id == id }
         if (index != -1) {
             val habit = _habits[index]
@@ -102,18 +149,22 @@ class HabitViewModel : ViewModel() {
     }
 
     fun incrementWater() {
+        checkAndResetForNewDay()
         if (waterGlasses < maxWaterGlasses) waterGlasses++
     }
 
     fun decrementWater() {
+        checkAndResetForNewDay()
         if (waterGlasses > 0) waterGlasses--
     }
 
     fun incrementSleep() {
+        checkAndResetForNewDay()
         if (sleepHours < maxSleepHours + 8) sleepHours++
     }
 
     fun decrementSleep() {
+        checkAndResetForNewDay()
         if (sleepHours > 0) sleepHours--
     }
 }
